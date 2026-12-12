@@ -516,18 +516,27 @@ fun <T> containsInOrder(subsequence: Sequence<T>): Matcher<Sequence<T>?> = never
 
    var subsequenceIndex = 0
    val actualIterator = actual.iterator()
+   // The message shows the elements read here: a sequence may not be iterable a second time.
+   val consumedActualValues = mutableListOf<T>()
 
    while (actualIterator.hasNext() && subsequenceIndex < subsequenceAsList.size) {
-      if (actualIterator.next() == subsequenceAsList.elementAt(subsequenceIndex)) subsequenceIndex += 1
+      val actualValue = actualIterator.next()
+      consumedActualValues.add(actualValue)
+      if (actualValue == subsequenceAsList.elementAt(subsequenceIndex)) subsequenceIndex += 1
    }
 
+   val actualDescription = consumedActualValues.joinToString(
+      prefix = "[",
+      postfix = if (actualIterator.hasNext()) ", ...]" else "]",
+   ) { it.print().value }
+
    val mismatchDescription = if (subsequenceIndex == subsequenceAsList.size) "" else
-      ", could not match element ${subsequenceAsList.elementAt(subsequenceIndex)} at index $subsequenceIndex"
+      ", could not match element ${subsequenceAsList.elementAt(subsequenceIndex).print().value} at index $subsequenceIndex"
 
    MatcherResult(
       subsequenceIndex == subsequenceAsList.size,
-      { "[$actual] did not contain the elements [$subsequenceAsList] in order$mismatchDescription" },
-      { "[$actual] should not contain the elements [$subsequenceAsList] in order" }
+      { "$actualDescription did not contain the elements ${subsequenceAsList.print().value} in order$mismatchDescription" },
+      { "$actualDescription should not contain the elements ${subsequenceAsList.print().value} in order" }
    )
 }
 

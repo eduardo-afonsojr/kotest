@@ -36,6 +36,7 @@ import io.kotest.matchers.sequences.shouldNotContain
 import io.kotest.matchers.sequences.shouldNotContainAllInAnyOrder
 import io.kotest.matchers.sequences.shouldNotContainDuplicates
 import io.kotest.matchers.sequences.shouldNotContainExactly
+import io.kotest.matchers.sequences.shouldNotContainInOrder
 import io.kotest.matchers.sequences.shouldNotContainNoNulls
 import io.kotest.matchers.sequences.shouldNotContainNull
 import io.kotest.matchers.sequences.shouldNotContainOnlyNulls
@@ -872,7 +873,25 @@ class SequenceMatchersTest : WordSpec() {
          "describe first unmatched element" {
             shouldThrowAny {
                sequenceOf(1, 2, 3).shouldContainInOrder(sequenceOf(2, 3, 4, 5))
-            }.message shouldContain "did not contain the elements [[2, 3, 4, 5]] in order, could not match element 4 at index 2"
+            }.message shouldBe "[1, 2, 3] did not contain the elements [2, 3, 4, 5] in order, could not match element 4 at index 2"
+         }
+
+         "print the elements as the matcher for collections does" {
+            shouldThrowAny {
+               sequenceOf("a", "b").shouldContainInOrder("c")
+            }.message shouldBe """["a", "b"] did not contain the elements ["c"] in order, could not match element "c" at index 0"""
+         }
+
+         "describe a sequence that can be iterated only once" {
+            shouldThrowAny {
+               sequenceOf(1, 2, 3).constrainOnce().shouldContainInOrder(sequenceOf(4))
+            }.message shouldBe "[1, 2, 3] did not contain the elements [4] in order, could not match element 4 at index 0"
+         }
+
+         "describe the elements read until the subsequence matched" {
+            shouldThrowAny {
+               sequenceOf(1, 2, 3, 4).shouldNotContainInOrder(sequenceOf(1, 2))
+            }.message shouldBe "[1, 2, ...] should not contain the elements [1, 2] in order"
          }
 
         fail("for overlapping sequence (variadic)") {
